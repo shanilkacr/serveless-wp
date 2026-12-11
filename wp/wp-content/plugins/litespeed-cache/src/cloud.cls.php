@@ -50,7 +50,6 @@ class Cloud extends Base {
 	const SVC_D_LINK           = 'd/link';
 	const SVC_D_API            = 'd/api';
 	const SVC_D_DASH           = 'd/dash';
-	const SVC_D_V3UPGRADE      = 'd/v3upgrade';
 	const SVC_U_LINK           = 'u/wp3/link';
 	const SVC_U_ENABLE_CDN     = 'u/wp3/enablecdn';
 	const SVC_D_STATUS_CDN_CLI = 'd/status/cdn_cli';
@@ -68,7 +67,7 @@ class Cloud extends Base {
 	const SVC_IMG_OPTM         = 'img_optm';
 	const SVC_HEALTH           = 'health';
 	const SVC_CDN              = 'cdn';
-	const SVC_OPTIMAX          = 'optimax';
+	const SVC_FPO              = 'fpo';
 
 	const IMG_OPTM_DEFAULT_GROUP = 200;
 
@@ -93,6 +92,7 @@ class Cloud extends Base {
 	const SIGN_ACTION_ERR_DOMAINS = 'err_domains';
 	const SIGN_ACTION_IP_VALIDATE = 'ip_validate';
 	const SIGN_ACTION_PING        = 'ping';
+	const SIGN_DOMAIN_FPO         = 'fpo';
 	const CALLBACK_ERR_REQUEST    = 'litespeed_callback_request';
 	const CALLBACK_ERR_ENVELOPE   = 'litespeed_callback_envelope';
 	const CALLBACK_ERR_ACTION     = 'litespeed_callback_action';
@@ -145,7 +145,6 @@ class Cloud extends Base {
 		self::SVC_D_SYNC_CONF,
 		self::SVC_D_USAGE,
 		self::SVC_D_API,
-		self::SVC_D_V3UPGRADE,
 		self::SVC_D_DASH,
 		self::SVC_D_STATUS_CDN_CLI,
 		// self::API_NEWS,
@@ -168,14 +167,14 @@ class Cloud extends Base {
 	 *
 	 * @var string[]
 	 */
-	private static $_pub_svc_set = [ self::API_NEWS, self::API_REPORT, self::API_VER, self::API_BETA_TEST, self::API_REST_ECHO, self::SVC_D_V3UPGRADE, self::SVC_D_DASH ];
+	private static $_pub_svc_set = [ self::API_NEWS, self::API_REPORT, self::API_VER, self::API_BETA_TEST, self::API_REST_ECHO, self::SVC_D_DASH ];
 
 	/**
 	 * Services that should go through the queue.
 	 *
 	 * @var string[]
 	 */
-	private static $_queue_svc_set = [ self::SVC_CCSS, self::SVC_UCSS, self::SVC_VPI ];
+	private static $_queue_svc_set = [ self::SVC_CCSS, self::SVC_UCSS, self::SVC_VPI, self::SVC_FPO ];
 
 	/**
 	 * Services that need load check.
@@ -204,7 +203,7 @@ class Cloud extends Base {
 		self::SVC_LQIP,
 		self::SVC_CDN,
 		self::SVC_HEALTH,
-		self::SVC_OPTIMAX,
+		self::SVC_FPO,
 		// self::SVC_QUEUE,
 	];
 

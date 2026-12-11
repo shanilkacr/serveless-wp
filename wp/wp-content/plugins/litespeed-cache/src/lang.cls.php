@@ -172,7 +172,6 @@ class Lang extends Base {
 			self::O_OPTM_HTML_SKIP_COMMENTS => __( 'HTML Keep Comments', 'litespeed-cache' ),
 			self::O_OPTM_CSS_ASYNC      => __( 'Load CSS Asynchronously', 'litespeed-cache' ),
 			self::O_OPTM_CCSS_PER_URL   => __( 'CCSS Per URL', 'litespeed-cache' ),
-			self::O_OPTM_CSS_ASYNC_INLINE => __( 'Inline CSS Async Lib', 'litespeed-cache' ),
 			self::O_OPTM_CSS_FONT_DISPLAY => __( 'Font Display Optimization', 'litespeed-cache' ),
 			self::O_OPTM_JS_DEFER       => __( 'Load JS Deferred', 'litespeed-cache' ),
 			self::O_OPTM_LOCALIZE       => __( 'Localize Resources', 'litespeed-cache' ),
@@ -287,7 +286,9 @@ class Lang extends Base {
 			self::O_DB_OPTM_REVISIONS_MAX => __( 'Revisions Max Number', 'litespeed-cache' ),
 			self::O_DB_OPTM_REVISIONS_AGE => __( 'Revisions Max Age', 'litespeed-cache' ),
 
-			self::O_OPTIMAX               => __( 'OptimaX', 'litespeed-cache' ),
+			self::O_FPO               => __( 'FPO (Full Page Optimization)', 'litespeed-cache' ),
+			self::O_FPO_CRON          => __( 'FPO Cron', 'litespeed-cache' ),
+			self::O_FPO_EXC           => __( 'FPO URI Excludes', 'litespeed-cache' ),
 		];
 
 		if ( array_key_exists( $id, $_lang_list ) ) {

@@ -31,7 +31,7 @@ class Base extends Root {
 	const _VER           = '_version'; // Not set-able
 	const HASH           = 'hash'; // Not set-able
 	const O_AUTO_UPGRADE = 'auto_upgrade';
-	const O_API_KEY      = 'api_key'; // Deprecated since v6.4. TODO: Will drop after v8 (still need to keep for v7 upgrade conf usage as v6.5.4 has a major user base)
+	const O_API_KEY      = 'api_key'; // Deprecated since v6.4; retained until after v8 to protect stored legacy values, no longer used for cloud authentication.
 	const O_SERVER_IP    = 'server_ip';
 	const O_GUEST        = 'guest';
 	const O_GUEST_OPTM   = 'guest_optm';
@@ -156,7 +156,6 @@ class Base extends Root {
 	const O_OPTM_CCSS_SEP_POSTTYPE       = 'optm-ccss_sep_posttype';
 	const O_OPTM_CCSS_SEP_URI            = 'optm-ccss_sep_uri';
 	const O_OPTM_CCSS_SELECTOR_WHITELIST = 'optm-ccss_whitelist';
-	const O_OPTM_CSS_ASYNC_INLINE        = 'optm-css_async_inline';
 	const O_OPTM_CSS_FONT_DISPLAY        = 'optm-css_font_display';
 	const O_OPTM_JS_DEFER                = 'optm-js_defer';
 	const O_OPTM_LOCALIZE                = 'optm-localize';
@@ -285,11 +284,11 @@ class Base extends Root {
 	const O_QC_CNAME             = 'qc-cname';
 
 	// -------------------------------------------------- ##
-	// --------------      OptimaX      ----------------- ##
+	// --------------      FPO      ----------------- ##
 	// -------------------------------------------------- ##
-	const O_OPTIMAX      = 'optimax';
-	const O_OPTIMAX_CRON = 'optimax-cron';
-	const O_OPTIMAX_EXC  = 'optimax-exc';
+	const O_FPO      = 'fpo';
+	const O_FPO_CRON = 'fpo-cron';
+	const O_FPO_EXC  = 'fpo-exc';
 
 	const NETWORK_O_USE_PRIMARY = 'use_primary_settings';
 
@@ -465,7 +464,6 @@ class Base extends Root {
 		self::O_OPTM_CCSS_SEP_POSTTYPE => [],
 		self::O_OPTM_CCSS_SEP_URI => [],
 		self::O_OPTM_CCSS_SELECTOR_WHITELIST => [],
-		self::O_OPTM_CSS_ASYNC_INLINE => false,
 		self::O_OPTM_CSS_FONT_DISPLAY => false,
 		self::O_OPTM_JS_DEFER => false,
 		self::O_OPTM_EMOJI_RM => false,
@@ -572,6 +570,10 @@ class Base extends Root {
 		self::O_QC_NAMESERVERS => '',
 		self::O_QC_CNAME => '',
 
+		self::O_FPO => false,
+		self::O_FPO_CRON => false,
+		self::O_FPO_EXC => [],
+
 		self::DEBUG_TMP_DISABLE => 0,
 	];
 
@@ -666,8 +668,8 @@ class Base extends Root {
 			return self::get_option( $id, $default_v );
 		}
 
-		// Preload all options for this blog if not cached.
-		if ( ! isset( self::$_blog_options_cache[ $blog_id ] ) ) {
+		// Reload if a third-party option was registered after this blog's preload.
+		if ( ! isset( self::$_blog_options_cache[ $blog_id ] ) || ! array_key_exists( $id, self::$_blog_options_cache[ $blog_id ] ) ) {
 			self::_preload_blog_options( $blog_id );
 		}
 
@@ -959,6 +961,7 @@ class Base extends Root {
 			// self::O_OPTM_CSS_EXC     => 'uri', // Need to comment out for inline & external CSS
 			// self::O_OPTM_JS_EXC          => 'uri',
 			self::O_OPTM_EXC => 'relative',
+			self::O_FPO_EXC => 'relative',
 			self::O_OPTM_CCSS_SEP_URI => 'uri',
 			// self::O_OPTM_JS_DEFER_EXC    => 'uri',
 			self::O_OPTM_DNS_PREFETCH => 'domain',
@@ -988,6 +991,7 @@ class Base extends Root {
 		$check_ids = [
 			self::O_MEDIA_LAZY_URI_EXC,
 			self::O_OPTM_EXC,
+			self::O_FPO_EXC,
 			self::O_CACHE_PRIV_URI,
 			self::O_PURGE_TIMED_URLS,
 			self::O_CACHE_FORCE_URI,
@@ -1106,7 +1110,7 @@ class Base extends Root {
 	/**
 	 * Save CSS content (UCSS/CCSS) to file and register in DB.
 	 *
-	 * Shared by UCSS, CSS, and Optimax classes.
+	 * Shared by UCSS, CSS, and FPO classes.
 	 *
 	 * @since 7.8
 	 *
@@ -1127,7 +1131,8 @@ class Base extends Root {
 		$css = File::remove_zero_space( $css );
 		self::debug2( 'con: ', $css );
 
-		if ( '/*' === substr( $css, 0, 2 ) && '*/' === substr( $css, -2 ) ) {
+		// An empty CCSS is the "no critical CSS for this page" marker, not an error.
+		if ( '' !== $css && ! File::css_has_rules( $css ) ) {
 			self::debug( '❌ empty ' . $type . ' [content] ' . $css );
 		}
 

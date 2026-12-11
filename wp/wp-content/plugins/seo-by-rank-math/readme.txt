@@ -1,11 +1,11 @@
-=== Rank Math SEO – AI SEO Tools to Dominate SEO Rankings ===
+=== Rank Math SEO – Advanced Schema & AI SEO Tools to Dominate SEO Rankings ===
 Contributors: rankmath
 Plugin link: https://rankmath.com/?utm_source=LP&utm_campaign=WP
 Tags: seo, google search console, schema, redirection, xml sitemap
-Tested up to: 7.1
+Tested up to: 7.2
 Requires at least: 6.7
 Requires PHP: 7.4
-Stable tag: 1.0.280
+Stable tag: 1.0.284
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -377,6 +377,19 @@ Service provider: Rank Math (ONE.COM INDIA PRIVATE LIMITED)
 Privacy policy: https://rankmath.com/privacy-policy/
 Terms of service: https://rankmath.com/terms-of-service/
 
+= Rank Math AI Visibility (ai-visibility.rankmath.com) =
+
+Used to track how your brand appears in responses from AI platforms. Only active when the AI Visibility module is enabled and you have a connected Rank Math account.
+
+* **Authentication:** Every request includes your Rank Math username, API key, and site URL to verify your account.
+* **Brand tracking setup:** Sends your brand's name, website URL, description, language, and country, along with the AI platforms you selected and the analysis frequency you chose. This is used to set up and run AI visibility analyses for your brand.
+* **Trial activation:** Sends your Rank Math username and API key to `rankmath.com/site-checkout-cai` to activate your AI Visibility trial.
+* **Upgrade checkout:** When you choose to upgrade from within the plugin, your Rank Math username and API key are sent to rankmath.com/site-checkout-cai to get a one-time checkout token.
+
+Service provider: Rank Math (ONE.COM INDIA PRIVATE LIMITED)
+Privacy policy: https://rankmath.com/privacy-policy/
+Terms of service: https://rankmath.com/terms-of-service/
+
 = Google APIs (googleapis.com, google.com) =
 
 Used by the Analytics module to retrieve website performance data. Only active when you have connected Google Analytics via the Rank Math Analytics module.
@@ -428,12 +441,10 @@ Terms of service: https://developers.facebook.com/terms/
 
 == Changelog ==
 
-= 1.0.280 [Oct 06, 2026] =
-- Improved [Sitemaps](https://rankmath.com/kb/configure-sitemaps/) can now be fully pre-generated with the `wp rankmath sitemap generate` WP-CLI command, so large sites serve cached sitemap files instead of building them on every visit.
-- Improved plugin security with additional input validation and output escaping hardening.
-- Fixed [Analytics](https://rankmath.com/kb/analytics/) dashboard sections showing `N/A` after data fetching was completed.
-- Fixed [Polylang](https://rankmath.com/kb/polylang-compatibility/) meta translations that were not showing for secondary languages when Polylang PRO was active.
-- Fixed a database error being logged when saving user profiles with SEO Controls enabled for [Author Archives](https://rankmath.com/kb/titles-and-meta/#author-archives).
+= 1.0.284 [Dec 8, 2026] =
+- Fixed anchor links in the [Table of Contents Block](https://rankmath.com/kb/table-of-contents-block/), which were not working because IDs were not being added to the headings.
+- Fixed Compatibility issue with [Polylang](https://rankmath.com/kb/polylang-compatibility/) where the canonical URL of secondary-language homepages and posts pages was incorrect.
+- Strengthened the security of the plugin. Thanks to [Patchstack](https://patchstack.com/) for revealing it responsibly.
 
 
 Full changelog can be found here - **[Rank Math changelog](https://rankmath.com/changelog/?utm_source=Plugin&utm_medium=Changelog&utm_campaign=WP)**

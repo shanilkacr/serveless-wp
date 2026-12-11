@@ -156,6 +156,10 @@ class Shared extends WP_REST_Controller {
 
 		$sanitizer = Sanitize::get();
 		foreach ( $meta as $meta_key => $meta_value ) {
+			if ( Str::starts_with( 'rank_math_', $meta_key ) && ! Rest_Helper::can_edit_meta_key( $meta_key ) ) {
+				continue;
+			}
+
 			// Delete schema by meta id.
 			if ( Str::starts_with( 'rank_math_delete_', $meta_key ) ) {
 				$this->maybe_delete_schema( $object_type, $object_id, $meta_key );
@@ -163,7 +167,9 @@ class Shared extends WP_REST_Controller {
 			}
 
 			if ( empty( $meta_value ) ) {
-				delete_metadata( $object_type, $object_id, $meta_key );
+				if ( Str::starts_with( 'rank_math_', $meta_key ) ) {
+					delete_metadata( $object_type, $object_id, $meta_key );
+				}
 				continue;
 			}
 
