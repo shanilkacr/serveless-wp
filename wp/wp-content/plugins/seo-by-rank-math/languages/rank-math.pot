@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-3.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: Rank Math SEO 1.0.280\n"
+"Project-Id-Version: Rank Math SEO 1.0.285\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/seo-by-rank-math\n"
 "Last-Translator: Rank Math <support@rankmath.com>\n"
 "Language-Team: Rank Math <support@rankmath.com>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-06T05:13:11+00:00\n"
+"POT-Creation-Date: 2026-12-14T14:36:17+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: seo-by-rank-math\n"
@@ -1038,9 +1038,6 @@ msgstr ""
 msgid "Rank Math"
 msgstr ""
 
-msgid "Help &amp; Support"
-msgstr ""
-
 msgid "Halloween Sale"
 msgstr ""
 
@@ -1283,6 +1280,10 @@ msgid "Action not allowed."
 msgstr ""
 
 msgid "No items found."
+msgstr ""
+
+#. Translators: 1: opening anchor tag, 2: closing anchor tag.
+msgid "For MCP features, please install and activate the %1$sWordPress MCP Adapter%2$s plugin."
 msgstr ""
 
 #. Translators: 1: opening anchor tag, 2: closing anchor tag.
@@ -1540,6 +1541,39 @@ msgstr ""
 msgid "Unable to connect Rank Math."
 msgstr ""
 
+#. translators: %d: number of websites a free plan can connect.
+msgid "%d website"
+msgid_plural "%d websites"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: "1 website" or "N websites", 2: domain of the connected website.
+msgid "Your free plan can connect %1$s, and %2$s is already connected."
+msgstr ""
+
+#. translators: 1: "1 website" or "N websites", 2: number of connected websites.
+msgid "Your free plan can connect %1$s, and your %2$d websites are already connected."
+msgstr ""
+
+#. translators: %s: "1 website" or "N websites".
+msgid "Your free plan can connect %s, and your existing websites are already connected."
+msgstr ""
+
+msgid "This website isn't connected to your free plan"
+msgstr ""
+
+msgid "Analytics, Content AI, and keyword suggestions won't work on this website. Everything else in Rank Math SEO keeps working."
+msgstr ""
+
+msgid "Still want to connect this website?"
+msgstr ""
+
+msgid "Upgrade"
+msgstr ""
+
+msgid "Manage connected websites"
+msgstr ""
+
 msgid "A Custom Watermark item could not be saved because the name field is empty."
 msgstr ""
 
@@ -1691,9 +1725,6 @@ msgid "Link Suggestions"
 msgstr ""
 
 msgid "The featured image should be at least 200 by 200 pixels to be picked up by Facebook and other social media sites."
-msgstr ""
-
-msgid "Upgrade"
 msgstr ""
 
 msgid "username"
@@ -2607,6 +2638,9 @@ msgstr ""
 msgid "Status"
 msgstr ""
 
+msgid "Agent"
+msgstr ""
+
 msgid "AMP"
 msgstr ""
 
@@ -2860,6 +2894,95 @@ msgstr ""
 msgid "Turn ON to ignore all query parameters (the part after a question mark in a URL) when logging 404 errors."
 msgstr ""
 
+msgid "Rank Math Assistant"
+msgstr ""
+
+msgid "Please review and accept the {terms} for the Rank Math Assistant."
+msgstr ""
+
+msgid "The Assistant uses a safe {link}WordPress Application Password{/link} with limited permissions, which you can remove at any time."
+msgstr ""
+
+msgid "You need to accept the Terms & Conditions to use Rank Math Assistant."
+msgstr ""
+
+msgid "Could not connect to Rank Math Assistant. Please reload the page, or contact support if this continues."
+msgstr ""
+
+msgid "Interacting with Rank Math…"
+msgstr ""
+
+msgid "Help & Support"
+msgstr ""
+
+msgid "Manage your Rank Math plugin"
+msgstr ""
+
+msgid "Let the agent view and update your Rank Math settings."
+msgstr ""
+
+msgid "Allow"
+msgstr ""
+
+msgid "Ask permission"
+msgstr ""
+
+msgid "Deny"
+msgstr ""
+
+msgid "Manage your WordPress site"
+msgstr ""
+
+msgid "Let the agent make changes directly on your WordPress site."
+msgstr ""
+
+msgid "Coming soon"
+msgstr ""
+
+msgid "Connect your Rank Math account for free to start using the Help & Support assistant."
+msgstr ""
+
+msgid "Account Connection Required"
+msgstr ""
+
+msgid "Not Connected"
+msgstr ""
+
+msgid "Connect Now"
+msgstr ""
+
+msgid "Takes less than 30 seconds to get started"
+msgstr ""
+
+msgid "Browse help articles"
+msgstr ""
+
+msgid "Rank Math Assistant requires HTTPS to use WordPress Application Passwords. It will be available once this site is served over HTTPS."
+msgstr ""
+
+msgid "Rank Math Assistant is unavailable because WordPress Application Passwords have been disabled on this site — for example, by a security plugin. Enable Application Passwords to use the assistant."
+msgstr ""
+
+msgid "Rank Math Assistant Unavailable"
+msgstr ""
+
+msgid "Unavailable"
+msgstr ""
+
+#. translators: %s: Rank Math Knowledge Base URL
+msgid "Need help? Visit our <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">Knowledge Base</a> for support."
+msgstr ""
+
+msgid "No authenticated WordPress user."
+msgstr ""
+
+msgid "Connect your Rank Math account before using Rank Math Assistant."
+msgstr ""
+
+#. translators: %d: HTTP status code
+msgid "GRND exchange with the Rank Math issuer failed (HTTP %d)."
+msgstr ""
+
 msgid "New!"
 msgstr ""
 
@@ -2874,6 +2997,12 @@ msgid "Weekly"
 msgstr ""
 
 msgid "Monthly"
+msgstr ""
+
+msgid "Notice to mark as closed."
+msgstr ""
+
+msgid "Unknown notice."
 msgstr ""
 
 msgid "Rank Math account not connected. Please connect your account and try again."
@@ -6240,6 +6369,9 @@ msgstr ""
 msgid "Sorry, you are not allowed to create/update schema."
 msgstr ""
 
+msgid "Sorry, you are not allowed to edit SEO meta."
+msgstr ""
+
 msgid "Sorry, you are not allowed to edit homepage SEO settings."
 msgstr ""
 
@@ -7376,12 +7508,6 @@ msgid "Select / Deselect All"
 msgstr ""
 
 msgid "Need help? View tutorial →"
-msgstr ""
-
-msgid "Connect Now"
-msgstr ""
-
-msgid "Not Connected"
 msgstr ""
 
 msgid "I just installed @RankMathSEO #WordPress Plugin. It looks great! %s"
@@ -9075,6 +9201,69 @@ msgstr ""
 msgid "I'll do this later"
 msgstr ""
 
+msgid "Add more brands"
+msgstr ""
+
+msgid "Analyze this site"
+msgstr ""
+
+msgid "Edit your brand details"
+msgstr ""
+
+msgid "Regenerate your queries"
+msgstr ""
+
+msgid "Edit your queries"
+msgstr ""
+
+msgid "Pause or resume tracking"
+msgstr ""
+
+msgid "Track your brand’s AI Visibility every week"
+msgstr ""
+
+msgid "You've already used your one-time free analysis on %s. With a Rank Math AI plan, you can:"
+msgstr ""
+
+msgid "You've already used your one-time free analysis. With a Rank Math AI plan, you can:"
+msgstr ""
+
+msgid "Track your AI Visibility score daily or weekly"
+msgstr ""
+
+msgid "See mentions, citations and competitors change over time"
+msgstr ""
+
+msgid "Add brands, edit brand details and regenerate queries"
+msgstr ""
+
+msgid "Starter"
+msgstr ""
+
+msgid "For beginners"
+msgstr ""
+
+msgid "1 brand"
+msgstr ""
+
+msgid "Creator"
+msgstr ""
+
+msgid "For mid-size content creators"
+msgstr ""
+
+msgid "10 brands"
+msgstr ""
+
+msgid "tracked"
+msgstr ""
+
+msgid "Maybe later"
+msgstr ""
+
+msgid "Choose my plan"
+msgstr ""
+
 msgid "+ Add Brand / Product"
 msgstr ""
 
@@ -9102,10 +9291,43 @@ msgstr ""
 msgid "Actions"
 msgstr ""
 
+msgid "Are AI tools recommending your brand?"
+msgstr ""
+
+msgid "See your AI Visibility score, how AI tools talk about your brand, and which competitors they name next to you."
+msgstr ""
+
+msgid "Analyze my brand for free"
+msgstr ""
+
+msgid "You get 1 free analysis. Make sure your brand name and website are correct."
+msgstr ""
+
+msgid "The results won’t update later. To track changes over time or add more brands, <link>choose a Rank Math AI plan</link>."
+msgstr ""
+
+msgid "Your free analysis is ready"
+msgstr ""
+
+msgid "This is a one-time result. To continue tracking your brand every week, choose a Rank Math AI plan."
+msgstr ""
+
+msgid "It's been a week since your free analysis"
+msgstr ""
+
+msgid "Your results are now a week old. To continue tracking your brand every week, choose a Rank Math AI plan."
+msgstr ""
+
+msgid "See AI plans"
+msgstr ""
+
 msgid "Brand detail"
 msgstr ""
 
 msgid "Export Report"
+msgstr ""
+
+msgid "Not tracked"
 msgstr ""
 
 msgid "Edit Brand"
@@ -9222,6 +9444,12 @@ msgstr ""
 msgid "Stop tracking \"%s\"? You can re-enable it later."
 msgstr ""
 
+msgid "Your one-time free analysis was run on %s. To analyze this site, choose a Rank Math AI plan."
+msgstr ""
+
+msgid "Your one-time free analysis has already been used. To analyze this site, choose a Rank Math AI plan."
+msgstr ""
+
 msgid "Brand added! The first analysis is running — data will appear in approximately 10 minutes."
 msgstr ""
 
@@ -9247,6 +9475,9 @@ msgid "Avg mentions per brand"
 msgstr ""
 
 msgid "Average number of AI-generated mentions across all tracked brands."
+msgstr ""
+
+msgid "You've used your free analysis"
 msgstr ""
 
 msgid "No brands or products tracked yet"
@@ -9384,13 +9615,7 @@ msgstr ""
 msgid "Date"
 msgstr ""
 
-msgid "Account Connection Required"
-msgstr ""
-
 msgid "Connect your account for free to start tracking your brand's AI visibility."
-msgstr ""
-
-msgid "Takes less than 30 seconds to get started"
 msgstr ""
 
 msgid "Content AI score"

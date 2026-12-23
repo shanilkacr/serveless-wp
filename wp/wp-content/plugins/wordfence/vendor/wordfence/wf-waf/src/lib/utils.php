@@ -4,6 +4,63 @@ if (defined('WFWAF_VERSION') && !defined('WFWAF_RUN_COMPLETE')) {
 class wfWAFUtils {
 
 	/**
+	 * Escape block-page text while retaining attribute-free paragraphs and line breaks.
+	 *
+	 * @param mixed $text Previously formatted text or an unsynchronized setting.
+	 * @return string Safe HTML, or an empty string for non-string values.
+	 */
+	public static function escapeBlockCustomText($text) {
+		if (!is_string($text)) {
+			return '';
+		}
+
+		// Only these complete, attribute-free tags may bypass HTML escaping.
+		$parts = preg_split('~(</?p[ \t\r\n\f]*>|<br[ \t\r\n\f]*/?>)~i', $text, -1, PREG_SPLIT_DELIM_CAPTURE);
+		if ($parts === false) {
+			return htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+		}
+
+		$html = '';
+		foreach ($parts as $index => $part) {
+			if ($index % 2 === 0) {
+				$html .= htmlspecialchars($part, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+			}
+			elseif (strncasecmp($part, '<br', 3) === 0) {
+				$html .= '<br />';
+			}
+			else {
+				$html .= $part[1] === '/' ? '</p>' : '<p>';
+			}
+		}
+		return $html;
+	}
+
+	/**
+	 * Escape an absolute HTTP(S) URL for a block-page HTML attribute.
+	 *
+	 * @param mixed $url Raw destination URL.
+	 * @return string Escaped URL, or an empty string for unsupported values.
+	 */
+	public static function escapeBlockPageURL($url) {
+		if (!is_string($url) || !preg_match('~\Ahttps?://~i', $url) || preg_match('/[\x00-\x20\x7f]/', $url)) {
+			return '';
+		}
+
+		return htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+	}
+
+	/**
+	 * Parses form data while retaining literal NULs and subsequent parameters.
+	 *
+	 * @param string $string Encoded query, cookie, or form data.
+	 * @return array Parsed parameters.
+	 */
+	public static function parseQueryString($string) {
+		parse_str(str_replace("\0", '%00', $string), $result);
+		return $result;
+	}
+
+	/**
 	 * Return dot or colon notation of IPv4 or IPv6 address.
 	 *
 	 * @param string $ip

@@ -52,6 +52,7 @@ class SucuriScanIntegrity
     public static function pageIntegrity()
     {
         $params = array();
+        $params['SiteCheck.Refresh'] = (SucuriScanRequest::get(':sitecheck_refresh') !== false) ? 'true' : 'false';
 
         self::pageIntegritySubmission();
 
@@ -227,7 +228,7 @@ class SucuriScanIntegrity
             }
 
             if ($action === 'delete' && $status_type === 'added') {
-                if (@unlink($full_path)) {
+                if (@unlink($full_path)) { // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
                     $files_affected[] = $full_path;
                     $files_processed++;
                 }

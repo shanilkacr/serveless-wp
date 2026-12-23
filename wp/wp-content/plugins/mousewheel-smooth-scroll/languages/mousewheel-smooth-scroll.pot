@@ -1,0 +1,140 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: MouseWheel Smooth Scroll 7.2\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 14:04+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: mousewheel-smooth-scroll\n"
+
+#: mousewheel-smooth-scroll.php:35
+msgid "Settings"
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:43 mousewheel-smooth-scroll.php:44
+msgid "Smooth Scroll"
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:157
+msgid "General"
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:158
+msgid "Help"
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:193
+msgid "MouseWheel Smooth Scroll"
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:197
+msgid "Easing function was not changed. You can use only numbers, x, operators and Math functions."
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:199
+msgid "Settings saved."
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:218
+msgid "Scrolling JS library script"
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:223
+msgid "JS library"
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:236
+msgid "%1$sClick here%2$s to read more about these settings in the GitHub readme."
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:237
+msgid "If you need more settings in here, just let me know ;)"
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:242
+msgid "Linear interpolation intensity"
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:242
+msgid "(between 0 and 1)"
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:242
+msgid "It is used only when duration is 0."
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:246 mousewheel-smooth-scroll.php:255
+#: mousewheel-smooth-scroll.php:264 mousewheel-smooth-scroll.php:273
+#: mousewheel-smooth-scroll.php:283 mousewheel-smooth-scroll.php:299
+#: mousewheel-smooth-scroll.php:308 mousewheel-smooth-scroll.php:317
+#: mousewheel-smooth-scroll.php:333 mousewheel-smooth-scroll.php:342
+#: mousewheel-smooth-scroll.php:351 mousewheel-smooth-scroll.php:365
+#: mousewheel-smooth-scroll.php:374 mousewheel-smooth-scroll.php:389
+#: mousewheel-smooth-scroll.php:398 mousewheel-smooth-scroll.php:424
+msgid "default:"
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:251
+msgid "The duration of scroll animation"
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:251
+msgid "Set 0 to use lerp instead of duration and easing."
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:260
+msgid "The multiplier to use for mouse wheel events"
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:269
+msgid "The easing function to use for the scroll animation."
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:269
+msgid "You can pick one from %1$sEasings.net%2$s"
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:278
+msgid "Smooth scrolling also with arrows, space, Page Up, Page Down, Home and End keys"
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:290
+msgid "Scrolling Core"
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:323
+msgid "Pulse (less tweakable)"
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:323
+msgid "ratio of \"tail\" to \"acceleration\""
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:356
+msgid "Acceleration"
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:379
+msgid "Keyboard Settings"
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:403
+msgid "Other"
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:428
+msgid "Save"
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:449
+msgid "This is not a valid easing function. Example: 1-Math.pow(1-x,3)"
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:464
+msgid "This plugin is just a WordPress implementation of various JS smooth scroll library scripts."
+msgstr ""
+
+#: mousewheel-smooth-scroll.php:469
+msgid "You can find many answers or discussions in their GIT repositories."
+msgstr ""

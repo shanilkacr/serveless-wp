@@ -31,6 +31,7 @@ class KB {
 		'free-account'                    => 'https://rankmath.com/my-account/',
 		'support'                         => 'https://rankmath.com/support/',
 		'pro'                             => 'https://rankmath.com/pricing/',
+		'my-websites'                     => 'https://rankmath.com/my-account/websites/',
 		'ai-pricing'                      => 'https://rankmath.com/ai/pricing/',
 		'site-checkout'                   => 'https://rankmath.com/site-checkout/',
 		'changelog'                       => 'https://rankmath.com/changelog/',
@@ -46,6 +47,7 @@ class KB {
 		'logo'                            => 'https://rankmath.com/wordpress/plugin/seo-suite/',
 		'offer'                           => 'https://rankmath.com/offer/',
 		'terms-and-conditions'            => 'https://rankmath.com/terms-and-conditions/',
+		'privacy-policy'                  => 'https://rankmath.com/privacy-policy/',
 
 		// Knowledgebase.
 		'knowledgebase'                   => 'https://rankmath.com/kb/',
@@ -157,6 +159,9 @@ class KB {
 		// AI Visibility.
 		'ai-visibility'                   => 'https://rankmath.com/kb/track-ai-visibility/',
 		'ai-visibility-connect'           => 'https://rankmath.com/kb/how-to-connect-or-disconnect-rank-math/',
+
+		// AI Assistant.
+		'assistant-site-access'           => 'https://rankmath.com/kb/assistant-site-access/',
 
 		// Social Media.
 		'yt-link'                         => 'http://youtube.com/rankmath',

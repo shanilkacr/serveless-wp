@@ -21,7 +21,9 @@ class Utility extends Root {
 	 */
 	const HTML_ATTR_PATTERN = '(?:[\x09\x0a\x0c\x0d /]+|[^\x09\x0a\x0c\x0d />=]+(?:[\x09\x0a\x0c\x0d ]*=[\x09\x0a\x0c\x0d ]*(?>"[^"]*(?:"|\z)|\'[^\']*(?:\'|\z)|[^\x09\x0a\x0c\x0d >]*))?|=)*+';
 
-	private const HTML_TOKEN_PREFIX = '~<!--(?:>|->|.*?(?:-->|--!>|\z))'
+	private const HTML_TOKEN_PREFIX = '~' . self::HTML_TOKEN_BRANCHES;
+
+	private const HTML_TOKEN_BRANCHES = '<!--(?:>|->|.*?(?:-->|--!>|\z))'
 		. '|<!\[CDATA\[.*?(?:\]\]>|\z)'
 		. '|<!DOCTYPE(?:[^\'">]|"[^"]*(?:"|\z)|\'[^\']*(?:\'|\z))*(?:>|\z)'
 		. '|<![^>]*(?:>|\z)|<\?[^>]*(?:>|\z)'
@@ -34,16 +36,33 @@ class Utility extends Root {
 		. '|</[a-z][^\x09\x0a\x0c\x0d />]*' . self::HTML_ATTR_PATTERN . '(?:>|\z)'
 		. '|</[^>]*(?:>|\z)~is';
 
-	const HTML_TOKEN_PATTERN = self::HTML_TOKEN_PREFIX . '.*?' . self::HTML_TOKEN_SUFFIX;
+	// A raw-text body takes runs without `<` whole and stops only before its complete end tag, so large blocks never backtrack past PCRE limits.
+	private const HTML_RAW_END = '</(?P=raw)(?=[\x09\x0a\x0c\x0d />])' . self::HTML_ATTR_PATTERN . '>';
+
+	const HTML_TOKEN_PATTERN = self::HTML_TOKEN_PREFIX . '[^<]*+(?:(?!' . self::HTML_RAW_END . ')<[^<]*+)*+' . self::HTML_TOKEN_SUFFIX;
 
 	/**
 	 * Lazy attribute-token prefix for `\A(<tag\b PREFIX)\s+name\s*=` rewrites of one opening tag.
 	 *
 	 * Quotes are consumed only as a complete value after `=`, and no branch consumes a lone quote or `=`, so an unquoted value may contain quotes (`data-x=it's`) while an unclosed quote (`alt="x src=/evil>`) makes the whole match fail and the tag stays untouched.
 	 */
-	const HTML_ATTR_PREFIX = '(?>\s+|[^\s"\'>=]+|=\s*"[^"]*"|=\s*\'[^\']*\'|=\s*[^\s"\'>][^\s>]*|=(?=[\s>]))*?';
+	const HTML_ATTR_PREFIX = '(?>[\x09\x0a\x0c\x0d ]+|[^\x09\x0a\x0c\x0d "\'>=]+|=[\x09\x0a\x0c\x0d ]*"[^"]*"|=[\x09\x0a\x0c\x0d ]*\'[^\']*\'|=[\x09\x0a\x0c\x0d ]*[^\x09\x0a\x0c\x0d "\'>][^\x09\x0a\x0c\x0d >]*|=(?=[\x09\x0a\x0c\x0d >]))*?';
+
+	// HTML whitespace for use inside a character class. PCRE `\s` also matches 0x0B, which HTML treats as an ordinary character.
+	const HTML_WS = '\x09\x0a\x0c\x0d ';
+
+	// Walk the attributes of one opening tag from its start: 1 separator, 2 name, 3 equals sign with its whitespace, 4 raw value. Use with preg_replace_callback(); a valueless attribute matches without groups.
+	const HTML_ATTR_WALK = '~\G([\x09\x0a\x0c\x0d /]+|(?<=["\']))([^\x09\x0a\x0c\x0d =/>]+)([\x09\x0a\x0c\x0d ]*=[\x09\x0a\x0c\x0d ]*)("[^"]*"|\'[^\']*\'|[^\x09\x0a\x0c\x0d >]+)|\G(?:[\x09\x0a\x0c\x0d /]+|(?<=["\']))[^\x09\x0a\x0c\x0d =/>]++(?![\x09\x0a\x0c\x0d ]*=)~';
 	// CDATA can contain raw-element end tags inside an opaque foreign block.
-	private const HTML_OPAQUE_TOKEN_PATTERN = self::HTML_TOKEN_PREFIX . '(?:<!\[CDATA\[.*?(?:\]\]>|\z)|(?!<!\[CDATA\[).)*?' . self::HTML_TOKEN_SUFFIX;
+	private const HTML_OPAQUE_BODY = '[^<]*+(?:(?:<!\[CDATA\[.*?(?:\]\]>|\z)|(?!' . self::HTML_RAW_END . ')<)[^<]*+)*+';
+
+	private const HTML_OPAQUE_TOKEN_PATTERN = self::HTML_TOKEN_PREFIX . self::HTML_OPAQUE_BODY . self::HTML_TOKEN_SUFFIX;
+
+	// Names whose self-closing form is an empty element inside an svg or math block; script, textarea and noframes stay raw text because frameset and legacy select modes read them that way.
+	private const HTML_FOREIGN_EMPTY_NAMES = 'style|title';
+
+	// Inside an svg or math block, match a style or title opener as a bare tag before the raw-text branch; every other token matches as in HTML_OPAQUE_TOKEN_PATTERN.
+	private const HTML_FOREIGN_TOKEN_PATTERN = '~<(?P<bare>' . self::HTML_FOREIGN_EMPTY_NAMES . ')(?=[\x09\x0a\x0c\x0d />])(?P<bare_attrs>' . self::HTML_ATTR_PATTERN . ')>|' . self::HTML_TOKEN_BRANCHES . self::HTML_OPAQUE_BODY . self::HTML_TOKEN_SUFFIX;
 
 	/**
 	 * Walk HTML boundaries, retaining opaque blocks without stopping later rewrites.
@@ -59,8 +78,10 @@ class Utility extends Root {
 		$cursor = 0;
 		$depth  = 0;
 		$block  = [];
+		// Offset of a style or title opener inside svg or math that must be matched again as raw text; offsets only grow afterwards, so each marker fires once.
+		$raw_at = -1;
 		while ( true ) {
-			$matched = preg_match( $depth ? self::HTML_OPAQUE_TOKEN_PATTERN : self::HTML_TOKEN_PATTERN, $html, $matches, PREG_OFFSET_CAPTURE, $offset );
+			$matched = preg_match( $depth ? ( $offset !== $raw_at && in_array( $block['raw'], [ 'svg', 'math' ], true ) ? self::HTML_FOREIGN_TOKEN_PATTERN : self::HTML_OPAQUE_TOKEN_PATTERN ) : self::HTML_TOKEN_PATTERN, $html, $matches, PREG_OFFSET_CAPTURE, $offset );
 			if ( false === $matched ) {
 				return null;
 			}
@@ -73,6 +94,18 @@ class Utility extends Root {
 			}
 			$start  = $matches[0][1];
 			$offset = $start + strlen( $token[0] );
+			if ( ! empty( $token['bare'] ) ) {
+				$empty = self::html_self_closing( $token['bare_attrs'] );
+				if ( PREG_NO_ERROR !== preg_last_error() ) {
+					return null;
+				}
+				// An empty element consumes only its tag; otherwise match the same opener again as raw text, as before.
+				if ( ! $empty ) {
+					$raw_at = $start;
+					$offset = $start;
+				}
+				continue;
+			}
 			// A script end tag inside double-escaped data only returns to escaped data.
 			if ( ! empty( $token['raw'] ) && 'script' === strtolower( $token['raw'] ) && false !== strpos( $token['body'], '<!--' ) && false !== stripos( $token['body'], '<script' ) ) {
 				$body_start = $start + strlen( $token['raw_attrs'] ) + strlen( $token['raw'] ) + 2;
@@ -168,13 +201,37 @@ class Utility extends Root {
 	}
 
 	/**
+	 * Whether a rewritten script body could end the script element or change its escaped-data state.
+	 *
+	 * @since 7.9.4
+	 *
+	 * @param string $before Original script body.
+	 * @param string $after  Rewritten script body.
+	 * @return bool True when the rewritten body must not be used.
+	 */
+	public static function script_body_unsafe( $before, $after ) {
+		if ( false !== stripos( $after, '</script' ) ) {
+			return true;
+		}
+		// Removing whitespace can create `<!--` or `<script` (`a < !--b`, `a < script > 0`), which together keep the element open past its end tag.
+		foreach ( [ '<!--', '<script' ] as $marker ) {
+			if ( substr_count( strtolower( $after ), $marker ) > substr_count( strtolower( $before ), $marker ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
 	 * Distinguish a closing slash from a slash belonging to an unquoted value.
 	 *
 	 * @param string $attrs Raw attributes, excluding the final greater-than sign.
 	 * @return bool
 	 */
 	public static function html_self_closing( $attrs ) {
-		return 1 === preg_match( '~\A(?:[\x09\x0a\x0c\x0d /]+|[^\x09\x0a\x0c\x0d />=]+(?:[\x09\x0a\x0c\x0d ]*=[\x09\x0a\x0c\x0d ]*(?>"[^"]*"|\'[^\']*\'|(?!["\'])[^\x09\x0a\x0c\x0d >]*+))?+)*?/\z~', $attrs );
+		// Consume each attribute or separator once; reserve the final slash for the closing marker.
+		return 1 === preg_match( '~\A(?:[\x09\x0a\x0c\x0d ]++|/(?!\z)|[^\x09\x0a\x0c\x0d />=]++(?:[\x09\x0a\x0c\x0d ]*+=[\x09\x0a\x0c\x0d ]*+(?>"[^"]*"|\'[^\']*\'|(?!["\'])[^\x09\x0a\x0c\x0d >]*+))?+)*+/\z~', $attrs );
 	}
 
 	/**
@@ -549,7 +606,7 @@ class Utility extends Root {
 		while ( $offset < $length ) {
 			$gap_start = $offset;
 			// Consume one complete attribute; stop at malformed markup instead of scanning inside its quoted text.
-			if ( ! preg_match( '/\G(\s*+)([_a-zA-Z][-_a-zA-Z0-9:.]*+)(?:\s*+=\s*+("[^"]*"|\'[^\']*\'|(?!["\'])[^\s>]*+)|(?!\s*=))/', $attr_str, $match, 0, $offset ) ) {
+			if ( ! preg_match( '/\G([\x09\x0a\x0c\x0d ]*+)([_a-zA-Z][-_a-zA-Z0-9:.]*+)(?:[\x09\x0a\x0c\x0d ]*+=[\x09\x0a\x0c\x0d ]*+("[^"]*"|\'[^\']*\'|(?!["\'])[^\x09\x0a\x0c\x0d >]*+)|(?![\x09\x0a\x0c\x0d ]*=))/', $attr_str, $match, 0, $offset ) ) {
 				break;
 			}
 			$offset    += strlen( $match[0] );
@@ -567,7 +624,7 @@ class Utility extends Root {
 			$remove_from = $gap_start;
 			$remove_end  = $offset;
 			if ( 0 === $gap_start ) {
-				while ( $remove_end < $length && ctype_space( $attr_str[ $remove_end ] ) ) {
+				while ( $remove_end < $length && false !== strpos( "\t\n\f\r ", $attr_str[ $remove_end ] ) ) {
 					++$remove_end;
 				}
 				// Attribute-only callers concatenate the leading whitespace after the tag name.
@@ -1184,10 +1241,17 @@ class Utility extends Root {
 	 *
 	 * @param string   $content  HTML content containing srcset.
 	 * @param callable $callback Callback that receives old URL and returns new URL or false.
+	 * @param string   $attribute Attribute containing responsive candidates.
 	 * @return string Modified content.
 	 */
-	public static function srcset_replace( $content, $callback ) {
-		preg_match_all( '# srcset=([\'"])(.+)\g{1}#iU', $content, $matches );
+	public static function srcset_replace( $content, $callback, $attribute = 'srcset' ) {
+		if ( 'srcset' === $attribute ) {
+			$pattern = '# srcset=([\'"])(.+)\g{1}#iU';
+		} else {
+			// Custom candidate attributes are processed on a single opening tag.
+			$pattern = '#\A<[a-z]+' . self::HTML_ATTR_PREFIX . '[' . self::HTML_WS . ']+' . preg_quote( $attribute, '#' ) . '[' . self::HTML_WS . ']*=[' . self::HTML_WS . ']*([\'"])(.*?)\g{1}#is';
+		}
+		preg_match_all( $pattern, $content, $matches );
 		$srcset_ori   = [];
 		$srcset_final = [];
 		if ( ! empty( $matches[2] ) ) {
@@ -1217,7 +1281,7 @@ class Utility extends Root {
 				$urls_final = implode( ',', $urls_final );
 
 				$srcset_ori[]   = $matches[0][ $k ];
-				$srcset_final[] = str_replace( $urls_ori, $urls_final, $matches[0][ $k ] );
+				$srcset_final[] = substr_replace( $matches[0][ $k ], $urls_final, -strlen( $urls_ori ) - 1, strlen( $urls_ori ) );
 			}
 		}
 

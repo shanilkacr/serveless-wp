@@ -2,9 +2,10 @@
 Contributors: KubiQ
 Donate link: https://www.paypal.me/jakubnovaksl
 Tags: smooth scroll, mousewheel scroll, scrolling
-Requires at least: 3.0.1
-Tested up to: 6.9
-Stable tag: 6.7.4
+Requires at least: 4.6
+Tested up to: 7.2
+Requires PHP: 7.3
+Stable tag: 7.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,7 +16,7 @@ Smooth scrolling experience, with mousewheel, touchpad or keyboard
 Replace basic website scrolling "effect" with nice smooth scroll using mousewheel, touchpad or keyboard arrows
 
 You can play with settings and test it here:
-<a href="https://demo.tastewp.com/mousewheel-smooth-scroll" tagret="_blank">https://demo.tastewp.com/mousewheel-smooth-scroll</a>
+<a href="https://demo.tastewp.com/mousewheel-smooth-scroll" target="_blank">https://demo.tastewp.com/mousewheel-smooth-scroll</a>
 
 == Installation ==
 
@@ -28,6 +29,25 @@ You can play with settings and test it here:
 1. Plugin settings
 
 == Changelog ==
+
+= 7.2 =
+* tested on WP 7.2
+* updated Lenis js library to version 1.3.32
+* Lenis: new option for smooth scrolling with keyboard
+* Lenis: textareas, dropdowns, popups and other elements with their own scrollbar can be scrolled with mousewheel
+* Lenis: page is not scrolling behind opened popup, when the popup locks page scrolling
+* Lenis: page is not scrolling when mousewheel was already used by a map, slider etc.
+* Lenis: fix scrolling to the end of the page when content is added later and theme uses 100% height for html
+* Lenis: fix scrolling on websites where body has its own scrollbar
+* Lenis: fix easing functions with < or >
+* Lenis: lerp can be used now, set duration to 0
+* Lenis: decimal numbers are allowed in the settings
+* Lenis: easing function is checked before saving
+* settings are not saved into JS files in the uploads folder anymore, so it works also when the folder is not writable
+* fix fatal error when allowedBrowsers setting has a wrong format
+* security: settings are escaped, only users allowed to use unfiltered HTML can save custom JavaScript in the easing function
+* text domain changed to match the plugin slug, so translations from WordPress.org can be loaded
+* plugin data are deleted on uninstall
 
 = 6.7.4 =
 * fix for Oxygen editor

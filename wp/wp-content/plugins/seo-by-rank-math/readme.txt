@@ -1,11 +1,11 @@
-=== Rank Math SEO – AI SEO Tools to Dominate SEO Rankings ===
+=== Rank Math SEO – Advanced Schema & AI SEO Tools to Dominate SEO Rankings ===
 Contributors: rankmath
 Plugin link: https://rankmath.com/?utm_source=LP&utm_campaign=WP
 Tags: seo, google search console, schema, redirection, xml sitemap
-Tested up to: 7.1
+Tested up to: 7.2
 Requires at least: 6.7
 Requires PHP: 7.4
-Stable tag: 1.0.280
+Stable tag: 1.0.285
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -36,12 +36,13 @@ Over 4 million WordPress websites trust Rank Math to grow their organic traffic 
 
  
 
-➜ AI Visibility score to monitor your brand’s visibility 
-➜ Track how ChatGPT and Gemini mention your brand 
-➜ Monitor your brand’s sentiment across AI responses 
-➜ See how you compare against your competitors in AI Search 
-➜ Access complete transcripts of AI responses 
-➜ Check your brand’s AI Visibility across different countries 
+➜ AI Visibility score to monitor your brand’s visibility
+➜ 1-time free analysis included
+➜ Track how ChatGPT and Gemini mention your brand
+➜ Monitor your brand’s sentiment across AI responses
+➜ See how you compare against your competitors in AI Search
+➜ Access complete transcripts of AI responses
+➜ Check your brand’s AI Visibility across different countries
 
  
 **<a href="https://rankmath.com/ai-visibility/?utm_source=LP&utm_campaign=WP" target="_blank">Learn more about AI Visibility ➜</a>**
@@ -377,6 +378,19 @@ Service provider: Rank Math (ONE.COM INDIA PRIVATE LIMITED)
 Privacy policy: https://rankmath.com/privacy-policy/
 Terms of service: https://rankmath.com/terms-of-service/
 
+= Rank Math AI Visibility (ai-visibility.rankmath.com) =
+
+Used to track how your brand appears in responses from AI platforms. Only active when the AI Visibility module is enabled and you have a connected Rank Math account.
+
+* **Authentication:** Every request includes your Rank Math username, API key, and site URL to verify your account.
+* **Brand tracking setup:** Sends your brand's name, website URL, description, language, and country, along with the AI platforms you selected and the analysis frequency you chose. This is used to set up and run AI visibility analyses for your brand.
+* **Trial activation:** Sends your Rank Math username and API key to `rankmath.com/site-checkout-cai` to activate your AI Visibility trial.
+* **Upgrade checkout:** When you choose to upgrade from within the plugin, your Rank Math username and API key are sent to rankmath.com/site-checkout-cai to get a one-time checkout token.
+
+Service provider: Rank Math (ONE.COM INDIA PRIVATE LIMITED)
+Privacy policy: https://rankmath.com/privacy-policy/
+Terms of service: https://rankmath.com/terms-of-service/
+
 = Google APIs (googleapis.com, google.com) =
 
 Used by the Analytics module to retrieve website performance data. Only active when you have connected Google Analytics via the Rank Math Analytics module.
@@ -428,12 +442,10 @@ Terms of service: https://developers.facebook.com/terms/
 
 == Changelog ==
 
-= 1.0.280 [Oct 06, 2026] =
-- Improved [Sitemaps](https://rankmath.com/kb/configure-sitemaps/) can now be fully pre-generated with the `wp rankmath sitemap generate` WP-CLI command, so large sites serve cached sitemap files instead of building them on every visit.
-- Improved plugin security with additional input validation and output escaping hardening.
-- Fixed [Analytics](https://rankmath.com/kb/analytics/) dashboard sections showing `N/A` after data fetching was completed.
-- Fixed [Polylang](https://rankmath.com/kb/polylang-compatibility/) meta translations that were not showing for secondary languages when Polylang PRO was active.
-- Fixed a database error being logged when saving user profiles with SEO Controls enabled for [Author Archives](https://rankmath.com/kb/titles-and-meta/#author-archives).
+= 1.0.285 [Dec 14, 2026] =
+- Added [HUGE!] [AI Visibility](https://rankmath.com/kb/track-ai-visibility/) now includes one free analysis, so any connected Rank Math account can view the AI Visibility score of their brand, how AI tools describe it, and which competitors they mention alongside it.
+- Fixed [Schema Generator](https://rankmath.com/kb/schema-generator/) issue where adding or editing a Schema in the block editor did not activate the post Save button.
+- Fixed [Content AI History tab](https://rankmath.com/kb/content-ai-history/) that continued to display old entries after clearing the history, until the page was refreshed.
 
 
 Full changelog can be found here - **[Rank Math changelog](https://rankmath.com/changelog/?utm_source=Plugin&utm_medium=Changelog&utm_campaign=WP)**

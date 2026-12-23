@@ -654,6 +654,13 @@ class Control extends Root {
 
 		$hdr = self::X_HEADER . ': ';
 
+		// QUIC.cloud's FPO page fetch: never cached, whatever forces cache; is_cacheable() is left as is so the page keeps its image replacement.
+		if ( FPO::is_qc_fetch() ) {
+			self::debug( '❌ forced no cache [reason] QUIC.cloud FPO fetch' );
+			$hdr .= 'no-cache' . $esi_hdr;
+			return $hdr;
+		}
+
 		// phpcs:ignore WordPress.NamingConventions.ValidHookName.NotLowercase
 		if ( defined( 'DONOTCACHEPAGE' ) && apply_filters( 'litespeed_const_DONOTCACHEPAGE', DONOTCACHEPAGE ) ) {
 			self::debug( '❌ forced no cache [reason] DONOTCACHEPAGE const' );
@@ -844,7 +851,7 @@ class Control extends Root {
 			return false;
 		}
 
-		$tokens = preg_split( '/[\s,]+/', strtolower( sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_LSCACHE_VARY_VALUE'] ) ) ), -1, PREG_SPLIT_NO_EMPTY );
+		$tokens = preg_split( '/[+\s,]+/', strtolower( sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_LSCACHE_VARY_VALUE'] ) ) ), -1, PREG_SPLIT_NO_EMPTY );
 		return in_array( 'ismobile', $tokens, true );
 	}
 

@@ -3,8 +3,8 @@ Contributors: LiteSpeedTech
 Tags: caching, optimize, performance, pagespeed, seo, image optimize, object cache, redis, memcached, database cleaner
 Requires at least: 6.0
 Requires PHP: 7.4
-Tested up to: 7.1
-Stable tag: 7.9.2
+Tested up to: 7.2
+Stable tag: 7.9.5
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 
@@ -72,6 +72,7 @@ LiteSpeed Cache for WordPress is compatible with ClassicPress.
 * [HTTP/3 & QUIC](https://www.litespeedtech.com/http3-faq) support
 * ESI (Edge Side Includes) support<sup>*</sup>
 * Widgets and Shortcodes as ESI blocks<sup>*</sup> (requires Classic Widgets plugin for WP 5.8+)
+* [Serve Stale](https://docs.litespeedtech.com/lscache/lscwp/cache/#serve-stale), similar to stale-while-revalidate
 
 <sup>*</sup> Feature not available in OpenLiteSpeed
 
@@ -248,6 +249,7 @@ For more detailed information about crawler setup, please see [the Crawler docum
 * Elementor
 * WS Form
 * WP Statistics
+* [CookieYes](https://wordpress.org/plugins/cookie-law-info/)
 
 The vast majority of plugins and themes are compatible with LiteSpeed Cache. The most up-to-date compatibility information can be found [in our documentation](https://docs.litespeedtech.com/lscache/lscwp/thirdparty/)
 
@@ -262,8 +264,97 @@ Please don't report a suspected vulnerability in this support forum. Reporting d
 
 == Changelog ==
 
-= 8.0 - Coming soon 2026 =
-* 🌱**OptiMax** OptiMax to maximize the page score.
+= 7.9.5 - Dec 10 2026 =
+* 🌱**FPO** (Beta) Full Page Optimization to maximize the page score.
+* **Cloud** Queue services now pause instead of dropping unsent items while an earlier request is unfinished.
+* **Cloud** Queue services send all due pages per cron run, and keep a page QUIC.cloud refused for rate limiting.
+* **Page Optimize** Fixed a duplicate key database error on long URLs. (oblivyoung)
+* **Page Optimize** Fixed images not loading on pages with a self-closing style tag in an inline SVG. (ww1way)
+* **Page Optimize** Fixed UCSS being skipped and CCSS marked as failed when a valid stylesheet starts and ends with a comment.
+* **Purge** Fixed purges made during WP-Cron not reaching the server. (PR#1109)
+* **Cloud** Fixed an empty usage response not clearing the earlier balance.
+* **Media** Fixed WebP/AVIF replacement in nested WooCommerce gallery slides.
+* **3rd** WCML: fixed guests getting the shop currency on pages first cached in that currency.
+* **CLI** Fixed multisite purges mixing tags from different blogs.
+* **Purge** Multisite: purging every site by query string now needs a nonce and network permission.
+* **Object Cache** Fixed the pending flush being missed when the data folder was created later.
+* **GUI** The overwritten-setting notice no longer shows credential values.
+* **Page Optimize** HTML Minify no longer slows down on long whitespace runs.
+* **Purge** Trashing or deleting an unpublished post now only purges that post.
+* **3rd** WooCommerce: cancelling an order no longer purges unless stock is restored.
+* **Multisite** Only a network admin can purge the generated files of all sites.
+* **Multisite** Only super admins can change Object Cache and Guest Mode settings. (Jim Biniyaz, Arturs Parker@ResilientX Security)
+* **Purge** Purge All Hooks fired by non-admin users now purge the page cache only.
+* **Image Optimize** Uploads can no longer take the name of an image's WebP/AVIF copy.
+* **3rd** WooCommerce: stock quantity changes now follow the Product Update Interval setting.
+* **Crawler** Hardened role simulation; on multisite its Server IP and users need a network admin.
+* **Image Optimize** Fixed Send Optimization Request doing nothing when the next images were already optimized.
+* **Cache** Drop Query String arguments are kept on same-site redirects, which are no longer cached. (tomwattsca #960 PR#1111)
+* **Object Cache** Incrementing or decrementing a counter no longer removes its expiration. (brad100)
+* **Toolbox** Added the `LITESPEED_DISABLE_HTACCESS_VIEWER` constant to hide .htaccess contents. (pineapplepalm)
+
+= 7.9.4 - Nov 24 2026 =
+* **Object Cache** Flush once after the backend was unreachable. (PR#1069)
+* **GUI** Fixed a dark mode flash on load. (RyansGit PR#983)
+* **Optimize** `litespeed_comment` now also hides the HTML Minify comment. (Tobolo #1093 PR#1094)
+* **3rd** Kadence Blocks: saving a part purges related pages again. (Tobolo #1090 PR#1091)
+* **Htaccess** Deactivation now removes the LiteSpeed blocks with their markers. (PR#1068)
+* **Cache** Drop Query String now strips its arguments from the request too.
+* **Core** Saved three option queries per request. (Tobolo PR#1095 PR#1096)
+* **Htaccess** Deactivation keeps user rules after an unclosed LiteSpeed block.
+* **Object Cache** A failed Memcached flush now retries on the next request.
+* **3rd** Elementor: saving a Theme Builder template purges all again. (PR#1016)
+* **Object Cache** A Redis connect error no longer leaves the error handler installed. (vbakkenes #1013 PR#1014)
+* **Page Optimize** Fixed slow page generation with multiline SVG/MathML attributes. (#1098)
+* **Core** Prevented cloud request files from remaining after uninstall.
+* **Htaccess** Stopped orphan-rule notices for a parent WordPress installation.
+* **LQIP** Fixed request-time warnings when generating local placeholders.
+* **Cloud** Legacy Domain Key sites now require manual QUIC.cloud activation.
+* **Page Optimize** Preserved JS regexes inside arrays and skipped re-minifying versioned minified assets. (#908)
+* **Page Optimize** JS Delay now runs late window load listeners after delayed scripts. (MahdiAkrami01 #629)
+* **Page Optimize** The empty placeholder stylesheet is no longer left in pages. (#1071)
+* **Crawler** The Server IP port test now falls back to port 80 when port 443 does not serve the site.
+* **Image Optimize** Media Library can now optimize a single image.
+* **Page Optimize** CSS Async no longer loads the legacy preload polyfill; the Inline CSS Async Lib setting is removed. (PR#729)
+* **Misc** CI now also lints PHP syntax under PHP 7.4. (Viktor Szépe PR#873)
+* **ESI** Fixed widget ESI settings not showing or saving in classic widgets. (PR#775)
+* **Media** Fixed Auto Rescale Original Images breaking metadata of images in older folders. (giangel84 PR#1101)
+* **Media** Batch rescale no longer saves a `./` path prefix for images in the uploads root.
+* **Purge** Fixed the OPcache `restrict_api` check always blocking the reset.
+* **Debug** Forced and constant option values are no longer written to the debug log.
+* **Core** Fixed a fatal error when a folder becomes unreadable during cleanup.
+* **Cloud** Avoided a PHP 8.6 deprecation notice in signed callback validation. (dhrupo PR#1097)
+* **3rd** WooCommerce: ESI nonces now work on the order review page. (PR#1102)
+* **CDN** Fixed file type rewriting altering page markup when an Original URL has a wildcard.
+* **Media** WebP/AVIF replacement in `data-settings` now only touches real attributes.
+* **ESI** Nonce placeholders are now bound to the visitor session.
+* **Page Optimize** HTML and inline JS minify can no longer turn page text into tags.
+* **Media** VPI preload and iframe lazy load now only rewrite real elements.
+* **Cloud** Supported the new QUIC.cloud usage format with unified optimization units.
+* **Cloud** Exhausted credit is no longer rechecked every hour.
+* **CLI** Multisite purges now reach every touched blog. (PR#1103)
+* **3rd** WCML: guests now get the right currency cache from the first page view. (PR#1107)
+* **Vary** Sub-resource requests no longer change the vary cookie.
+* **Media** WebP/AVIF replacement now covers WooCommerce product gallery zoom and lightbox images. (PR#1105)
+
+= 7.9.3 - Nov 3 2026 =
+* **Object Cache** Fixed repeated database queries when Memcached rejects oversized alloptions values. (Peter Wells #1076)
+* **Core** Moved uninstall handling to uninstall.php to avoid unnecessary option reads on normal requests. (Contributolo PR#1078)
+* **Purge** Added the litespeed_purged action for public purge tag additions. (Contributolo PR#1072)
+* **Page Optimize** Prioritized the front page in CCSS, UCSS, VPI and OptimaX queues and corrected queue capacity handling. (Faisal Ahammad PR#1064)
+* **Guest Mode** Fixed PHP 8.5 deprecation warnings in CIDR checks. (deltafactory PR#1080)
+* **Conf** Fixed WooCommerce option warnings with shared multisite settings. (lhero-org #1077, dassels43)
+* **Page Optimize** Kept CSS/JS optimization on pages with a very large inline style or script block that previously exceeded the PCRE limit and skipped optimization. (ventio, PR#1081)
+* **Crawler** Limited automatic HTTP fallback to connection failures during the Server IP HTTPS test. (unsetfocus #1074)
+* **Core** Fixed constant rewrites of the shared static folder .htaccess on subdirectory multisite. (#869638)
+* **Purge** Fixed excessive cache purges from non-public custom post types. (markhysted #1044, models118)
+* **Purge** Purge Post Type Archive now purges only the post type archive page (e.g. the Shop page), instead of also purging every post of that type. (John-belt #310, models118)
+* **Cloud** Signed the QUIC.cloud link request.
+* **Cloud** Cleared the stored main domain when the QUIC.cloud registration is reset, so a deactivated site no longer reports itself as an alias of an old domain.
+* **Heartbeat** Kept the configured interval on post lists and editors. (#1082)
+* **3rd** Perfmatters script manager no longer disables ESI site-wide; it is now skipped only on ESI requests. (VIP PR#1055)
+* **Cache** Fixed mobile cache vary detection behind LiteSpeed ADC on Apache origins. (PR#1088)
+* **VPI** Preloaded responsive VPI images with their srcset and sizes, so the browser fetches the same candidate the page renders. (PR#1089)
 
 = 7.9.2 - Oct 20 2026 =
 * **Image Optimize** Fixed thumbnails skipped for images in the uploads root. (AsFLY-902 PR#1059)

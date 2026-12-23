@@ -38,7 +38,8 @@ class File {
 	 * @return string Full .htaccess body.
 	 */
 	public static function build_static_dir_htaccess() {
-		$home_path = parse_url(home_url('/'), PHP_URL_PATH);
+		// All sites in a network share this file, so the rewrite target must not depend on the current blog.
+		$home_path = parse_url(is_multisite() ? network_home_url('/') : home_url('/'), PHP_URL_PATH);
 		if (!is_string($home_path) || '' === $home_path) {
 			$home_path = '/';
 		}
@@ -66,7 +67,7 @@ Options -Indexes
     RewriteRule ^robots\.txt$ - [L]
 
     # Pre-generated public asset folders: serve as-is, 404 if missing
-    RewriteRule ^(css|js|ucss|ccss|lqip|optimax|crawler)(/|$) - [L]
+    RewriteRule ^(css|js|ucss|ccss|lqip|fpo|crawler)(/|$) - [L]
 
     # Lazy-gen folders: serve existing files directly
     RewriteCond %{REQUEST_FILENAME} -f
@@ -96,7 +97,7 @@ HTACCESS;
 	 * Seed .htaccess + robots.txt into LITESPEED_STATIC_DIR if missing or outdated.
 	 *
 	 * Re-seeds whenever the on-disk body differs from the freshly built template — covers template
-	 * bumps, hand edits that drop critical rules, partial writes, and home_url() changes that would
+	 * bumps, hand edits that drop critical rules, partial writes, and home URL changes that would
 	 * otherwise leave a stale rewrite target in the file.
 	 *
 	 * @since 7.9
@@ -213,7 +214,12 @@ HTACCESS;
 		if ( ! is_dir( $dir ) || is_link( $dir ) ) {
 			return false;
 		}
-		$files = array_diff(scandir($dir), array( '.', '..' ));
+		$files = scandir($dir);
+		// The directory can become unreadable or disappear after is_dir().
+		if (false === $files) {
+			return false;
+		}
+		$files = array_diff($files, [ '.', '..' ]);
 
 		foreach ($files as $file) {
 			is_dir("$dir/$file") && ! is_link("$dir/$file") ? self::rrmdir("$dir/$file") : unlink("$dir/$file");
@@ -552,6 +558,18 @@ HTACCESS;
 		}
 
 		return $content;
+	}
+
+	/**
+	 * Whether a stylesheet holds any rule: what is left once every comment is removed. A generation error is a comment only; a license header or a sourceMappingURL comment around rules is not.
+	 *
+	 * @since 7.9.5
+	 * @param string $css Stylesheet.
+	 * @return bool
+	 */
+	public static function css_has_rules( $css ) {
+		// An unclosed comment runs to the end, as in a browser.
+		return '' !== trim( (string) preg_replace( '~/\*.*?(?:\*/|\z)~s', '', (string) $css ) );
 	}
 
 	/**
