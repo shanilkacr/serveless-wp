@@ -18,6 +18,10 @@ use WP_CLI;
  */
 class Purge {
 
+	const OPCACHE_TOKEN_BYTES = 16;
+	const OPCACHE_TOKEN_TTL   = 60;
+	const OPCACHE_TIMEOUT     = 30;
+
 	/**
 	 * List all site domains and ids on the network.
 	 *
@@ -76,6 +80,33 @@ class Purge {
 	}
 
 	/**
+	 * Resets OPcache in web PHP, which WP-CLI does not share.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     # Reset OPcache in web PHP after deploying PHP files.
+	 *     $ wp litespeed-purge opcache
+	 *
+	 * @since 7.9.6
+	 */
+	public function opcache() {
+		$token = bin2hex( random_bytes( self::OPCACHE_TOKEN_BYTES ) );
+		if ( ! \LiteSpeed\Purge::update_option( \LiteSpeed\Purge::DB_OPCACHE_TOKEN, [ 'token' => $token, 'expires' => time() + self::OPCACHE_TOKEN_TTL ] ) ) {
+			WP_CLI::error( 'Could not store the one-time OPcache token.' );
+		}
+		$response = wp_safe_remote_post( admin_url( 'admin-ajax.php' ), [ 'body' => [ 'litespeed_opcache_token' => $token ], 'timeout' => self::OPCACHE_TIMEOUT, 'redirection' => 0 ] );
+		\LiteSpeed\Purge::delete_option( \LiteSpeed\Purge::DB_OPCACHE_TOKEN );
+		$code  = (int) wp_remote_retrieve_response_code( $response );
+		$body  = json_decode( wp_remote_retrieve_body( $response ), true );
+		$state = 200 === $code && is_array( $body ) && is_string( $body['opcache'] ?? null ) ? $body['opcache'] : '';
+		if ( 'reset' === $state || 'disabled' === $state ) {
+			WP_CLI::success( 'OPcache in web PHP: ' . $state );
+		} else {
+			WP_CLI::error( 'Could not reset OPcache in web PHP: ' . ( is_wp_error( $response ) ? $response->get_error_message() : trim( 'HTTP ' . $code . ' ' . $state ) ) );
+		}
+	}
+
+	/**
 	 * Deliver the queued purge to the web server now; a failed delivery keeps the queue and exits with an error.
 	 *
 	 * @since 7.9.2
@@ -84,6 +115,24 @@ class Purge {
 		if ( ! Core::kick_purge_queue() ) {
 			WP_CLI::error( 'Could not notify the web server to purge.' );
 		}
+	}
+
+	/**
+	 * Clears this site's FPO data: optimized pages, JS bundles, URL mappings and the queue. On multisite, the site given by `--url`.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     # Clear everything FPO has stored for this site.
+	 *     $ wp litespeed-purge fpo
+	 *
+	 * @since 7.9.5
+	 */
+	public function fpo() {
+		// Fully qualified: inside this namespace a bare Purge is this CLI class.
+		\LiteSpeed\Purge::purge_all_fpo();
+		$this->kick_or_fail();
+
+		WP_CLI::success( __( 'Cleared all FPO data.', 'litespeed-cache' ) );
 	}
 
 	/**

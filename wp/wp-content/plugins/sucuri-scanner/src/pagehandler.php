@@ -249,7 +249,6 @@ function sucuriscan_2fa_page()
     }
 
     $params = array();
-    $params['URL.2FA'] = admin_url('admin.php?page=sucuriscan_2fa');
     $params['PremiumVisibility'] = SucuriScanInterface::isPremium() ? '' : 'sucuriscan-hidden';
     $params['Theme'] = SucuriScanInterface::getPreferredTheme();
     $params['TwoFactor.CurrentUser'] = SucuriScanTwoFactor::current_user_block();
@@ -267,6 +266,7 @@ function sucuriscan_events_reporting_page()
     SucuriScanInterface::startupChecks();
 
     $params['AuditLogs'] = SucuriScanAuditLogs::pageAuditLogs();
+    $params['SiteCheck.Refresh'] = (SucuriScanRequest::get(':sitecheck_refresh') !== false) ? 'true' : 'false';
     $params['PremiumVisibility'] = SucuriScanInterface::isPremium() ? '' : 'sucuriscan-hidden';
     $params['Theme'] = SucuriScanInterface::getPreferredTheme();
 
@@ -353,7 +353,7 @@ function sucuriscan_lastlogins_page()
     ) {
         $file_path = sucuriscan_lastlogins_datastore_filepath();
 
-        if (@unlink($file_path)) {
+        if (@unlink($file_path)) { // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
             sucuriscan_lastlogins_datastore_exists();
             SucuriScanInterface::info(__('Last-Logins logs were successfully reset.', 'sucuri-scanner'));
         } else {

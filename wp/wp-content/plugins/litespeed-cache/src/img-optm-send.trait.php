@@ -117,8 +117,9 @@ trait Img_Optm_Send {
 	 *
 	 * @since 1.6
 	 * @access public
+	 * @param int $post_id Optional attachment ID to optimize only that image; 0 scans from the batch cursor.
 	 */
-	public function new_req() {
+	public function new_req( $post_id = 0 ) {
 		global $wpdb;
 
 		if ( ! $this->_format && ! $this->conf( self::O_IMG_OPTM_ORI ) ) {
@@ -201,8 +202,10 @@ trait Img_Optm_Send {
 
 		// May need to get more images
 		$list = [];
-		$more = $allowance - $total_new;
+		$more = $post_id ? 1 : $allowance - $total_new;
 		if ( $more > 0 ) {
+			// With nothing waiting, scan on past attachments that are already optimized.
+			$window           = $post_id || $total_new ? $more : max( $more, Cloud::IMG_OPTM_DEFAULT_GROUP );
 			$previous_post_id = $this->_summary['next_post_id'];
 			$q                = "SELECT b.post_id, b.meta_value
 				FROM `$wpdb->posts` a
@@ -210,21 +213,34 @@ trait Img_Optm_Send {
 				WHERE b.meta_key = '_wp_attachment_metadata'
 					AND a.post_type = 'attachment'
 					AND a.post_status = 'inherit'
-					AND a.ID>%d
+					AND a.ID" . ( $post_id ? '=' : '>' ) . "%d
 					AND a.post_mime_type IN ('image/jpeg', 'image/png', 'image/gif')
 				ORDER BY a.ID
 				LIMIT %d
 				";
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
-			$q = $wpdb->prepare( $q, [ $this->_summary['next_post_id'], $more ] );
+			$q = $wpdb->prepare( $q, [ $post_id ? $post_id : $this->_summary['next_post_id'], $window ] );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
 			$list = $wpdb->get_results( $q );
+			if ( '' !== $wpdb->last_error ) {
+				Admin_Display::error( __( 'Could not read image optimization data.', 'litespeed-cache' ) );
+				$this->_finished_running();
+				return;
+			}
+			$scanned = 0;
 			foreach ( $list as $v ) {
+				// Past the allowance, go on only until something is queued.
+				if ( $scanned >= $more && $this->_img_in_queue ) {
+					break;
+				}
+				++$scanned;
 				if ( ! $v->post_id ) {
 					continue;
 				}
 
-				$this->_summary['next_post_id'] = $v->post_id;
+				if ( ! $post_id ) {
+					$this->_summary['next_post_id'] = $v->post_id;
+				}
 
 				$meta_value = $this->_parse_wp_meta_value( $v );
 				if ( ! $meta_value ) {
@@ -270,7 +286,7 @@ trait Img_Optm_Send {
 		}
 
 		// Push to Cloud server
-		$accepted_imgs = $this->_send_request( $allowance );
+		$accepted_imgs = $this->_send_request( $allowance, $post_id );
 
 		$this->_finished_running();
 		if ( ! $accepted_imgs ) {
@@ -551,17 +567,33 @@ trait Img_Optm_Send {
 	 * @since 1.6.7
 	 * @access private
 	 * @param int $allowance The allowance limit.
+	 * @param int $post_id   Optional attachment ID to send only its rows.
 	 * @return array|void Array with pushed and accepted counts.
 	 */
-	private function _send_request( $allowance ) {
+	private function _send_request( $allowance, $post_id = 0 ) {
 		global $wpdb;
 
-		$q = "SELECT id, src, post_id FROM `$this->_table_img_optming` WHERE optm_status=%d LIMIT %d";
+		$q = "SELECT id, src, post_id FROM `$this->_table_img_optming` WHERE optm_status=%d" . ( $post_id ? ' AND post_id=%d' : '' ) . ' LIMIT %d';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
-		$q = $wpdb->prepare( $q, [ self::STATUS_RAW, $allowance ] );
+		$q = $wpdb->prepare( $q, $post_id ? [ self::STATUS_RAW, $post_id, $allowance ] : [ self::STATUS_RAW, $allowance ] );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
 		$_img_in_queue = $wpdb->get_results( $q );
 		if ( ! $_img_in_queue ) {
+			$failed = '' !== $wpdb->last_error;
+			$notice = ! $failed && ! $post_id && ! wp_doing_cron();
+			if ( $notice ) {
+				// Like the Send button, look for an attachment after the cursor.
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$left   = $wpdb->get_var( $wpdb->prepare( "SELECT a.ID FROM `$wpdb->posts` a LEFT JOIN `$wpdb->postmeta` b ON b.post_id = a.ID WHERE b.meta_key = '_wp_attachment_metadata' AND a.post_type = 'attachment' AND a.post_status = 'inherit' AND a.post_mime_type IN ('image/jpeg', 'image/png', 'image/gif') AND a.ID > %d LIMIT 1", $this->_summary['next_post_id'] ) );
+				$failed = '' !== $wpdb->last_error;
+			}
+			if ( $failed ) {
+				Admin_Display::error( __( 'Could not read image optimization data.', 'litespeed-cache' ) );
+			} elseif ( $post_id ) {
+				Admin_Display::error( __( 'No valid image found in the current request.', 'litespeed-cache' ) );
+			} elseif ( $notice ) {
+				Admin_Display::info( $left ? __( 'No image needing optimization was found in this scan. Send the request again to continue.', 'litespeed-cache' ) : __( 'No image needing optimization was found. All images have been scanned.', 'litespeed-cache' ) );
+			}
 			return;
 		}
 

@@ -110,6 +110,13 @@ class Placeholder extends Base {
 	private $_ph_queue = [];
 
 	/**
+	 * Whether the summary has been read in this request (see _load_summary()).
+	 *
+	 * @var bool
+	 */
+	private $_summary_loaded = false;
+
+	/**
 	 * Init
 	 *
 	 * @since 3.0
@@ -124,8 +131,24 @@ class Placeholder extends Base {
 		$this->_conf_placeholder_resp_async = $this->conf( self::O_MEDIA_PLACEHOLDER_RESP_ASYNC );
 		$this->_conf_placeholder_resp_color = $this->conf( self::O_MEDIA_PLACEHOLDER_RESP_COLOR );
 		$this->_conf_ph_default             = $this->conf(self::O_MEDIA_LAZY_PLACEHOLDER) ? $this->conf(self::O_MEDIA_LAZY_PLACEHOLDER) : LITESPEED_PLACEHOLDER;
+	}
 
-		$this->_summary = self::get_summary();
+	/**
+	 * Read the summary on first use.
+	 *
+	 * Core::init() builds this class on every request, but only placeholder generation needs the summary.
+	 * Until a placeholder has been generated once, the option does not exist and is not autoloaded, so
+	 * reading it in the constructor cost one query on every uncached page view.
+	 *
+	 * @since 7.9.4
+	 * @return void
+	 */
+	private function _load_summary() {
+		if ( $this->_summary_loaded ) {
+			return;
+		}
+		$this->_summary        = self::get_summary();
+		$this->_summary_loaded = true;
 	}
 
 	/**
@@ -247,44 +270,31 @@ class Placeholder extends Base {
 	}
 
 	/**
-	 * Replace image HTML with placeholder-based lazy version.
+	 * Show the placeholder as the image's background until the image has loaded.
 	 *
 	 * @since 3.0
+	 * @since 7.9.6 Background of the native lazy loaded image, instead of a temporary src.
 	 * @param string $html Original <img> HTML.
 	 * @param string $src  Image source URL.
 	 * @param string $size Requested size (e.g. "300x200").
 	 * @return string Modified HTML.
 	 */
 	public function replace( $html, $src, $size ) {
-		// Check if need to enable responsive placeholder or not.
-		$ph_candidate     = $this->_placeholder( $src, $size );
-		$this_placeholder = $ph_candidate ? $ph_candidate : $this->_conf_ph_default;
-
-		$additional_attr = '';
-		if ( $this->_conf_lqip && $this_placeholder !== $this->_conf_ph_default ) {
-			Debug2::debug2( '[LQIP] Use resp LQIP [size] ' . $size );
-			$additional_attr = ' data-placeholder-resp="' . esc_attr( Str::trim_quotes( $size ) ) . '"';
+		$ws    = Utility::HTML_WS;
+		$style = preg_match( '/\A<img\b' . Utility::HTML_ATTR_PREFIX . "[$ws]+style[$ws]*=[$ws]*(?|\"([^\"]*)\"|'([^']*)'|([^$ws>]+))/i", $html, $match ) ? $match[1] : '';
+		// Never override the image's own background or onload.
+		if ( false !== stripos( $style, 'background' ) || Utility::remove_attr( $html, 'onload' ) !== $html ) {
+			return $html;
 		}
 
-		$snippet = ( defined( 'LITESPEED_GUEST_OPTM' ) || $this->conf( self::O_OPTM_NOSCRIPT_RM ) || false !== stripos( $html, '</noscript' ) ) ? '' : '<noscript>' . $html . '</noscript>';
-
-		$lazy = $html;
-		foreach ( [ 'src', 'srcset', 'sizes' ] as $attr ) {
-			$lazy = preg_replace( '/\A(<img\b' . Utility::HTML_ATTR_PREFIX . ')\s+' . $attr . '\s*=/i', '$1 data-' . $attr . '=', $lazy, 1, $renamed );
-			// Only a real src rename may receive the placeholder src; otherwise keep the tag untouched to avoid a duplicate src.
-			if ( null === $lazy || ( 'src' === $attr && 1 !== $renamed ) ) {
-				return $html;
-			}
+		$placeholder = $this->_placeholder( $src, $size );
+		$placeholder = $placeholder ? $placeholder : $this->_conf_ph_default;
+		if ( ! $placeholder ) {
+			return $html;
 		}
-		$lazy = preg_replace(
-			'/\A<img\s+/i',
-			'<img data-lazyloaded="1"' . $additional_attr . ' src="' . Str::trim_quotes($this_placeholder) . '" ',
-			$lazy
-		);
 
-		$snippet = $lazy . $snippet;
-
-		return $snippet;
+		$background = htmlspecialchars( 'background:url("' . str_replace( [ '"', '\\' ], '', $placeholder ) . '") center/cover no-repeat;' );
+		return '<img style="' . $background . str_replace( '"', '&quot;', $style ) . '" onload="this.style.background=\'\'"' . substr( Utility::remove_attr( $html, 'style' ), 4 );
 	}
 
 	/**
@@ -348,6 +358,7 @@ class Placeholder extends Base {
 
 		// Send request to generate placeholder.
 		if ( ! $this->_conf_placeholder_resp_async ) {
+			$this->_load_summary();
 			// If requested recently, bypass.
 			if ( $this->_summary && ! empty( $this->_summary['curr_request'] ) && ( time() - (int) $this->_summary['curr_request'] ) < 300 ) {
 				Debug2::debug2( '[LQIP] file bypass generating due to interval limit' );
@@ -437,6 +448,8 @@ class Placeholder extends Base {
 			return;
 		}
 
+		$_instance->_load_summary();
+
 		// For cron, need to check request interval too.
 		if ( ! $do_continue ) {
 			if ( ! empty( $_instance->_summary['curr_request'] ) && ( time() - (int) $_instance->_summary['curr_request'] ) < 300 ) {
@@ -495,6 +508,8 @@ class Placeholder extends Base {
 	 * @return string Data URL placeholder.
 	 */
 	private function _generate_placeholder( $raw_size_and_src, $from_cron = false ) {
+		$this->_load_summary();
+
 		// Parse containing size and src info.
 		$size_and_src = explode( ' ', $raw_size_and_src, 2 );
 		$size         = $size_and_src[0];
@@ -510,7 +525,8 @@ class Placeholder extends Base {
 		$file = $this->_placeholder_realpath( $src, $size );
 
 		// Local generate SVG to serve (repeated here to clear queue if settings changed).
-		if ( ! $this->_conf_lqip || ! $this->_lqip_size_check( $size ) ) {
+		$use_lqip = $this->_conf_lqip && $this->_lqip_size_check( $size );
+		if ( ! $use_lqip ) {
 			$data = $this->_generate_placeholder_locally( $size );
 		} else {
 			$err       = false;
@@ -569,11 +585,13 @@ class Placeholder extends Base {
 		// Write to file.
 		File::save( $file, $data, true );
 
-		// Save summary data.
-		$this->_summary['last_spent']   = time() - (int) $this->_summary['curr_request'];
-		$this->_summary['last_request'] = $this->_summary['curr_request'];
-		$this->_summary['curr_request'] = 0;
-		self::save_summary();
+		// Local SVG generation has no cloud request timestamp or timing statistics to update.
+		if ( $use_lqip ) {
+			$this->_summary['last_spent']   = time() - (int) $this->_summary['curr_request'];
+			$this->_summary['last_request'] = $this->_summary['curr_request'];
+			$this->_summary['curr_request'] = 0;
+			self::save_summary();
+		}
 		$this->_popup_and_save( $raw_size_and_src );
 
 		Debug2::debug( '[LQIP] saved LQIP ' . $file );

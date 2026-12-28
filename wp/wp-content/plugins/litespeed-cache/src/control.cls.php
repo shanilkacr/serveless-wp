@@ -192,6 +192,8 @@ class Control extends Root {
 			$first = substr( $code, 0, 1 );
 			if ( '4' === $first || '5' === $first ) {
 				self::set_nocache( '[Ctrl] 4xx/5xx default to no cache [status_header] ' . $code );
+			} elseif ( in_array( (int) $code, [ 302, 303, 307 ], true ) ) {
+				self::set_nocache( '[Ctrl] temporary redirect default to no cache [status_header] ' . $code );
 			}
 		}
 
@@ -592,6 +594,14 @@ class Control extends Root {
 	 * @return string          Redirect location.
 	 */
 	public function check_redirect( $location, $status ) {
+		if ( $location ) {
+			$status = (int) $status;
+			if ( in_array( $status, [ 302, 303, 307 ], true ) && ! array_key_exists( $status, $this->_response_header_ttls ) ) {
+				self::set_nocache( 'temporary redirect ' . $status );
+				return $location;
+			}
+		}
+
 		$script_uri = '';
 		if ( !empty( $_SERVER['SCRIPT_URI'] ) ) {
 			$script_uri = wp_unslash( $_SERVER['SCRIPT_URI'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- URL comparison must preserve encoding.
@@ -654,6 +664,13 @@ class Control extends Root {
 
 		$hdr = self::X_HEADER . ': ';
 
+		// QUIC.cloud's FPO page fetch: never cached, whatever forces cache; is_cacheable() is left as is so the page keeps its image replacement.
+		if ( FPO::is_qc_fetch() ) {
+			self::debug( '❌ forced no cache [reason] QUIC.cloud FPO fetch' );
+			$hdr .= 'no-cache' . $esi_hdr;
+			return $hdr;
+		}
+
 		// phpcs:ignore WordPress.NamingConventions.ValidHookName.NotLowercase
 		if ( defined( 'DONOTCACHEPAGE' ) && apply_filters( 'litespeed_const_DONOTCACHEPAGE', DONOTCACHEPAGE ) ) {
 			self::debug( '❌ forced no cache [reason] DONOTCACHEPAGE const' );
@@ -713,6 +730,11 @@ class Control extends Root {
 	 * @return void
 	 */
 	public function finalize() {
+		if ( 'wp-activate.php' === $GLOBALS['pagenow'] || isset( $_COOKIE[ 'wp-activate-' . COOKIEHASH ] ) || isset( $_COOKIE[ 'wp-resetpass-' . COOKIEHASH ] ) ) {
+			self::set_nocache_hard( 'one-time credential request' );
+			return;
+		}
+
 		// if ( defined( 'LITESPEED_GUEST' ) && LITESPEED_GUEST ) {
 			// return;
 		// }
@@ -814,12 +836,14 @@ class Control extends Root {
 		// Without the server env, a non-LiteSpeed origin behind an edge cache receives the mobile split as a request header (cacheability parity only).
 		$env_vary  = isset( $_SERVER['LSCACHE_VARY_VALUE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['LSCACHE_VARY_VALUE'] ) ) : ( self::_mobile_vary_header() ? 'ismobile' : '' );
 		$is_mobile = self::is_mobile();
+		// Themes render with wp_is_mobile() (case-sensitive) while the server splits with [NC]: cache the page only in the bucket both agree on.
+		$wp_mobile = wp_is_mobile();
 		if ( $env_vary && false !== strpos( $env_vary, 'ismobile' ) ) {
-			if ( ! $is_mobile && ! $is_mobile_conf ) {
+			if ( ! $is_mobile_conf && ( ! $is_mobile || ! $wp_mobile ) ) {
 				self::set_nocache_hard( 'is not mobile' );
 				return;
 			}
-		} elseif ( $is_mobile || $is_mobile_conf ) {
+		} elseif ( $is_mobile || $wp_mobile || $is_mobile_conf ) {
 			self::set_nocache_hard( 'is mobile' );
 			return;
 		}
@@ -844,7 +868,7 @@ class Control extends Root {
 			return false;
 		}
 
-		$tokens = preg_split( '/[\s,]+/', strtolower( sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_LSCACHE_VARY_VALUE'] ) ) ), -1, PREG_SPLIT_NO_EMPTY );
+		$tokens = preg_split( '/[+\s,]+/', strtolower( sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_LSCACHE_VARY_VALUE'] ) ) ), -1, PREG_SPLIT_NO_EMPTY );
 		return in_array( 'ismobile', $tokens, true );
 	}
 
